@@ -1,88 +1,39 @@
-% =========================================================
-% prolog_kb.pl - Knowledge Base Analisis Isu Kontemporer (Pertemuan 10)
-% =========================================================
+% --- 5 Facts Berbasis Variabel / Predikat N-ary ---
+kesadaran_penghuni(penghuni_rumah, rendah).
+pemeriksaan_rutin(plafon_atau_atap, tidak_ada).
+kucing_berkeliaran_bebas(kucing_sekitar, ya).
+kepadatan_bangunan(kompleks_asdi_karya, tinggi).
+kucing_liar_di_sekitar(kompleks_asdi_karya, ada).
 
-% --- CORE PREDICATES ---
-% Rule format:
-% rekomendasi_solusi(Isu, Score_Kritis, Kategori_Isu, Rekomendasi_Tindakan).
+% --- 5 Facts dengan Struktur / Fungtor ---
+kondisi_rongga_plafon(plafon_utama, lebar_akses(sempit), jalur_keluar(tertutup_tanpa_jalan_keluar)).
+koneksi_rongga_plafon(plafon_utama, terhubung_luar(ya), akses_masuk(area_luar)).
+celah_bangunan(atap_lisplang_ventilasi, tertutup_rapat(tidak), ada_celah(ya)).
+naluri_kucing(kucing_plafon, memanjat_tempat_tinggi(ya), menjelajah_ruang_sempit(ya)).
+posisi_dan_akses_keluar(kucing_plafon, lokasi(rongga_plafon), jalan_keluar_ditemukan(tidak)).
 
-% Tingkat Kritis (Severity Levels):
-% minor_issue (Score < 4)
-% moderate_issue (Score 4-7)
-% critical_issue (Score > 7)
+% --- Relasi Pendukung Antar Objek (X dan Y) ---
+berdekatan(kompleks_asdi_karya, area_sekitar_rumah).
+berdekatan(area_sekitar_rumah, plafon_utama).
+terhubung(area_sekitar_rumah, atap_lisplang_ventilasi).
+terhubung(atap_lisplang_ventilasi, plafon_utama).
+mempengaruhi(kucing_sekitar, kucing_plafon).
+mempengaruhi(penghuni_rumah, kucing_plafon).
 
-% Kategori Fishbone (Environment Conditions):
-% infrastruktur, regulasi, volume_data, perilaku_manusia
+% --- 3 Rules Inferensi Relasional (Minimal 2 Variabel: X dan Y) ---
+potensi_akses_hewan(X, Y) :-
+    kepadatan_bangunan(X, tinggi),
+    kucing_liar_di_sekitar(X, ada),
+    berdekatan(X, Y).
 
-% ======================
-% SEVERITY CLASSIFICATION (Adaptasi severity/2)
-% ======================
+risiko_masuk_plafon(X, Y) :-
+    naluri_kucing(X, memanjat_tempat_tinggi(ya), menjelajah_ruang_sempit(ya)),
+    terhubung(_, Y),
+    celah_bangunan(Y, tertutup_rapat(tidak), ada_celah(ya)).
 
-% Klasifikasi tingkat kekritisan isu berdasarkan Skor Kekritisan (1-10)
-tingkat_kritis(Score, minor_issue) :- Score < 4.
-tingkat_kritis(Score, moderate_issue) :- Score >= 4, Score =< 7.
-tingkat_kritis(Score, critical_issue) :- Score > 7.
-
-% ======================
-% AKAR MASALAH (FACTS)
-% ======================
-
-% Facts: Memodelkan data isu (Nama_Isu, Kategori, List_Penyebab_Spesifik)
-% Nama_Isu di sini bisa jadi nama jalan atau area yang terdampak
-isu_teridentifikasi(pasteur, 9, infrastruktur, [kapasitas_jalan_rendah, exit_toll_tunggal, kurang_rambu]).
-isu_teridentifikasi(pasirkaliki, 7, regulasi, [parkir_liar_dibiarkan, absen_petugas_sore, regulasi_tidak_tegas]).
-isu_teridentifikasi(sukajadi, 5, perilaku_manusia, [buang_sampah_sembarangan, trotoar_dipakai_PKL]).
-
-% Facts: Data Kuantitatif (untuk Komparasi Lanjutan)
-% data_proyek(Isu, Kapasitas, Biaya_Pemeliharaan)
-data_proyek(pasteur, kapasitas(2500), biaya(150)).
-data_proyek(pasirkaliki, kapasitas(1800), biaya(120)).
-
-
-% ======================
-% REKOMENDASI RULES (Adaptasi recommendation/5)
-% ======================
-
-% ----------------------
-% REKOMENDASI KRITIS (Severity > 7)
-% ----------------------
-
-% KRITIS - INFRASTRUKTUR
-rekomendasi_solusi(Isu, critical_issue, infrastruktur,
-    'KRITIS (Infra): Usulkan redesign geometrik dan perluasan jalan. Prioritas anggaran tinggi.') :-
-    % Memastikan isu ini ada
-    isu_teridentifikasi(Isu, _, infrastruktur, _).
-
-% KRITIS - REGULASI
-rekomendasi_solusi(Isu, critical_issue, regulasi,
-    'KRITIS (Regulasi): Implementasi kebijakan one-way/ganjil-genap darurat. Tingkatkan denda 200%.') :-
-    isu_teridentifikasi(Isu, _, regulasi, _).
-
-% ----------------------
-% REKOMENDASI MODERATE (Severity 4-7)
-% ----------------------
-
-% MODERATE - INFRASTRUKTUR
-rekomendasi_solusi(Isu, moderate_issue, infrastruktur,
-    'MODERATE (Infra): Optimasi lampu lalin. Pengecatan ulang marka jalan.') :-
-    isu_teridentifikasi(Isu, _, infrastruktur, _).
-
-% MODERATE - PERILAKU MANUSIA
-rekomendasi_solusi(Isu, moderate_issue, perilaku_manusia,
-    'MODERATE (Perilaku): Kampanye publik masif. Pasang CCTV di titik rawan.') :-
-    isu_teridentifikasi(Isu, _, perilaku_manusia, _).
-
-% ----------------------
-% UTILITY DAN FALLBACK RULES
-% ----------------------
-
-% Rule Utility: Mencari Penyebab Kunci (Menggunakan member/2)
-penyebab_kunci(Isu, Penyebab) :-
-    isu_teridentifikasi(Isu, _, _, ListPenyebab),
-    member(Penyebab, ListPenyebab).
-
-% Rule Diagnosa (Adaptasi diagnose/5)
-% Menggabungkan tingkat kekritisan dan kategori isu
-diagnosa_proyek(Isu, Score, Kategori, Rekomendasi) :-
-    tingkat_kritis(Score, Tingkat),
-    rekomendasi_solusi(Isu, Tingkat, Kategori, Rekomendasi).
+terjebak_terlambat_disadari(X, Y) :-
+    posisi_dan_akses_keluar(X, lokasi(rongga_plafon), jalan_keluar_ditemukan(tidak)),
+    kondisi_rongga_plafon(plafon_utama, lebar_akses(sempit), jalur_keluar(tertutup_tanpa_jalan_keluar)),
+    kesadaran_penghuni(Y, rendah),
+    pemeriksaan_rutin(_, tidak_ada),
+    mempengaruhi(Y, X).
