@@ -4,18 +4,30 @@ prolog = Prolog()
 prolog.consult("prolog_kb.pl")
 
 print("=== Tugas A: Sampel Query Facts Variabel & Struktur ===")
-q_var = [d["Lokasi"] for d in prolog.query("pemeriksaan_rutin(Lokasi, tidak_ada)")]
-print("Lokasi tanpa pemeriksaan rutin:", q_var)
+q_rutin = [d["Objek"] for d in prolog.query("pemeriksaan_rutin(Objek, tidak_ada)")]
+print(f"Lokasi tanpa pemeriksaan rutin: {q_rutin}")
 
-q_struct = [d["Rongga"] for d in prolog.query("kondisi_rongga_plafon(Rongga, lebar_akses(sempit), _)")]
-print("Rongga plafon dengan akses sempit:", q_struct)
+q_lebar = [
+    (d["Objek"], d["Lebar"])
+    for d in prolog.query("lebar_akses(Objek, Lebar)")
+]
+print(f"Lebar akses (struktur kuantitatif): {q_lebar}")
+
+q_celah = [
+    (d["Objek"], d["Ukuran"])
+    for d in prolog.query("ukuran_celah(Objek, Ukuran)")
+]
+print(f"Ukuran celah (struktur kuantitatif): {q_celah}")
 
 print("\n=== Tugas B: Query Rules Inferensi Relasional ===")
-q_r1 = [(d["X"], d["Y"]) for d in prolog.query("potensi_akses_hewan(X, Y)")]
-print("Rule 1 - potensi_akses_hewan(X, Y):", q_r1)
+r1 = [(d["Area"], d["Objek"]) for d in prolog.query("akses_kucing(Area, Objek)")]
+print(f"Rule 1 - akses_kucing(Area, Objek): {r1}")
 
-q_r2 = [(d["X"], d["Y"]) for d in prolog.query("risiko_masuk_plafon(X, Y)")]
-print("Rule 2 - risiko_masuk_plafon(X, Y):", q_r2)
+r2 = [(d["Area"], d["Objek"]) for d in prolog.query("rute_gangguan(Area, Objek)")]
+print(f"Rule 2 - rute_gangguan(Area, Objek): {r2}")
 
-q_r3 = [(d["X"], d["Y"]) for d in prolog.query("terjebak_terlambat_disadari(X, Y)")]
-print("Rule 3 - terjebak_terlambat_disadari(X, Y):", q_r3)
+r3 = [
+    (d["Area"], d["Objek"], d["Penghuni"])
+    for d in prolog.query("risiko_dampak(Area, Objek, Penghuni)")
+]
+print(f"Rule 3 - risiko_dampak(Area, Objek, Penghuni): {r3}")
