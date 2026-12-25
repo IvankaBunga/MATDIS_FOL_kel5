@@ -1,16 +1,17 @@
 % --- Fakta Dasar (Variabel / Predikat N-ary) ---
+berkeliaran_di(kucing_1, kompleks_asdi_karya).
 kucing_liar_di_sekitar(kompleks_asdi_karya, ada).
-berdekatan(kompleks_asdi_karya, plafon_utama).
-terhubung(kompleks_asdi_karya, plafon_utama).
-mempengaruhi(plafon_utama, penghuni_rumah).
-pemeriksaan_rutin(plafon_utama, tidak_ada).
+berdekatan(kompleks_asdi_karya, plafon_a).
+terhubung(kompleks_asdi_karya, plafon_a).
+mempengaruhi(plafon_a, penghuni_a).
+pemeriksaan_rutin(plafon_a, tidak_ada).
 
 % --- Fakta Struktur Kuantitatif (Graf Berbobot) ---
-lebar_akses(plafon_utama, cm(15)).
-jarak(kompleks_asdi_karya, plafon_utama, meter(3)).
-ukuran_celah(kucing_plafon, cm(10)).
-kapasitas_beban(plafon_utama, kg(40)).
-frekuensi_gangguan(kucing_plafon, per_minggu(4)).
+lebar_akses(plafon_a, cm(15)).
+jarak(kompleks_asdi_karya, plafon_a, meter(3)).
+ukuran_celah(kucing_1, cm(10)).
+kapasitas_beban(plafon_a, kg(40)).
+frekuensi_gangguan(kucing_1, per_minggu(4)).
 
 % --- Rules Inferensi (Variabel Terikat & Konsisten) ---
 akses_kucing(Area, Objek) :-
@@ -27,4 +28,6 @@ risiko_dampak(Area, Objek, Penghuni) :-
     pemeriksaan_rutin(Objek, tidak_ada).
 
 % --- Predikat Temporal / Spasial (Task C) ---
-kejadian_waktu(plafon_utama, waktu(malam, 22_00), koordinat(lat(-6.91), lon(107.61))).
+tanggal_kejadian(plafon_a, tanggal(9, 4, 2026)).
+kejadian_waktu(plafon_a, waktu(pagi, tidak_diketahui), koordinat(lat(-3.34), lon(114.62))).
+lokasi_administratif(kompleks_asdi_karya, kabupaten_banjar, kalimantan_selatan).
